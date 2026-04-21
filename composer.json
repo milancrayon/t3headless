@@ -1,0 +1,27 @@
+{
+   "name": "t3element/t3headless",
+   "type": "typo3-cms-extension",
+   "description": "Create Custom Element using T3headless",
+   "authors": [
+      {
+         "name": "Milan Pandya",
+         "email": "info@t3headless.com"
+      }
+   ],
+   "license": "proprietary",
+   "require": {
+      "typo3/cms-core": "^13.0 || ^14.0",
+      "b13/container": ">=3.1.12",
+      "t3element/t3headlessextend": "1.0.0"
+   },
+   "autoload": {
+      "psr-4": {
+         "Crayon\\T3headless\\": "Classes"
+      }
+   },
+   "extra": {
+      "typo3/cms": {
+         "extension-key": "t3headless"
+      }
+   }
+}

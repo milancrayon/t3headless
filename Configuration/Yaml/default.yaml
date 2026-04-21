@@ -1,0 +1,7 @@
+t3headless:
+  payloadKey: 'json'
+  routing:
+    basePath: '/api'
+routeEnhancers:
+  T3headless:
+    type: T3Enhancer

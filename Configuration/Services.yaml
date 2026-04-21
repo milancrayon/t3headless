@@ -1,0 +1,15 @@
+services:
+   _defaults:
+      autowire: true
+      autoconfigure: true
+      public: false
+
+   Crayon\T3headless\:
+      resource: '../Classes/*'
+      exclude: '../Classes/Domain/Model/*'
+
+   Crayon\T3headless\Middleware\:
+    resource: '../Classes/Middleware/*'
+    autowire: true
+    autoconfigure: true
+    public: true

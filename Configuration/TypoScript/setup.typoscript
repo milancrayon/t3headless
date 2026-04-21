@@ -1,0 +1,21 @@
+page = PAGE
+page {  
+}  
+module.tx_t3headless {
+    persistence {
+        storagePid = {$module.tx_t3headless.persistence.storagePid}
+    }
+    view {
+        templateRootPaths.0 = EXT:t3headless/Resources/Private/Backend/Templates/
+        templateRootPaths.1 = {$module.tx_t3headless.view.templateRootPath}
+        partialRootPaths.0 = EXT:t3headless/Resources/Private/Backend/Partials/
+        partialRootPaths.1 = {$module.tx_t3headless.view.partialRootPath}
+        layoutRootPaths.0 = EXT:t3headless/Resources/Private/Backend/Layouts/
+        layoutRootPaths.1 = {$module.tx_t3headless.view.layoutRootPath}
+    }
+} 
+config {
+  disableAllHeaderCode = 1
+  noPageTitle = 1
+  disablePrefixComment = 1
+}
