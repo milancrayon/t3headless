@@ -239,14 +239,14 @@ class BaseService
                                     if ($value['exp'] == "like") {
                                         if (isset($value['fields']) && count($value['fields']) > 0) {
                                             foreach ($value['fields'] as $ssey => $value__) {
-                                                $_where[] = $queryBuilder->expr()->like($value__, $queryBuilder->createNamedParameter('%' . $queryBuilder->escapeLikeWildcards((string)$value['value']) . '%'));
+                                                $_where[] = $queryBuilder->expr()->like($value__, $queryBuilder->createNamedParameter('%' . $queryBuilder->escapeLikeWildcards((string) $value['value']) . '%'));
                                             }
                                         }
                                     }
                                     if ($value['exp'] == "notlike") {
                                         if (isset($value['fields']) && count($value['fields']) > 0) {
                                             foreach ($value['fields'] as $ssey => $value__) {
-                                                $_where[] = $queryBuilder->expr()->notLike($value__, $queryBuilder->createNamedParameter('%' . $queryBuilder->escapeLikeWildcards((string)$value['value']) . '%'));
+                                                $_where[] = $queryBuilder->expr()->notLike($value__, $queryBuilder->createNamedParameter('%' . $queryBuilder->escapeLikeWildcards((string) $value['value']) . '%'));
                                             }
                                         }
                                     }
@@ -267,14 +267,14 @@ class BaseService
                                 if ($value['exp'] == "like") {
                                     if (isset($value['fields']) && count($value['fields']) > 0) {
                                         foreach ($value['fields'] as $ssey => $value__) {
-                                            $_orWhere[] = $queryBuilder->expr()->like($value__, $queryBuilder->createNamedParameter('%' . $queryBuilder->escapeLikeWildcards((string)$value['value']) . '%'));
+                                            $_orWhere[] = $queryBuilder->expr()->like($value__, $queryBuilder->createNamedParameter('%' . $queryBuilder->escapeLikeWildcards((string) $value['value']) . '%'));
                                         }
                                     }
                                 }
                                 if ($value['exp'] == "notlike") {
                                     if (isset($value['fields']) && count($value['fields']) > 0) {
                                         foreach ($value['fields'] as $ssey => $value__) {
-                                            $_orWhere[] = $queryBuilder->expr()->notLike($value__, $queryBuilder->createNamedParameter('%' . $queryBuilder->escapeLikeWildcards((string)$value['value']) . '%'));
+                                            $_orWhere[] = $queryBuilder->expr()->notLike($value__, $queryBuilder->createNamedParameter('%' . $queryBuilder->escapeLikeWildcards((string) $value['value']) . '%'));
                                         }
                                     }
                                 }
@@ -509,16 +509,11 @@ class BaseService
         }
 
         try {
-            $templateConfiguration = [
-                'templateRootPaths' => [
-                    100 => 'EXT:t3headless/Resources/Private/Templates/',
-                ]
-            ];
-            $mail = GeneralUtility::makeInstance(
-                FluidEmail::class,
-                GeneralUtility::makeInstance(TemplatePaths::class, $templateConfiguration)
-            );
-            // \TYPO3\CMS\Extbase\Utility\DebuggerUtility::var_dump($mail->getTemplatePaths()->getTemplateRootPaths());
+            $GLOBALS['TYPO3_CONF_VARS']['MAIL']['templateRootPaths'][100] = 'EXT:t3headless/Resources/Private/Templates/Form/';
+            $GLOBALS['TYPO3_CONF_VARS']['MAIL']['layoutRootPaths'][100] = 'EXT:t3headless/Resources/Private/Layouts/';
+            $GLOBALS['TYPO3_CONF_VARS']['MAIL']['partialRootPaths'][100] = 'EXT:t3headless/Resources/Private/Partials/';
+
+            $mail = GeneralUtility::makeInstance(FluidEmail::class);
 
             if (($GLOBALS['TYPO3_REQUEST'] ?? null) instanceof ServerRequestInterface) {
                 $mail->setRequest($GLOBALS['TYPO3_REQUEST']);
@@ -527,7 +522,7 @@ class BaseService
                 ->to(...$recipients)
                 ->subject($subject)
                 ->format($addHtmlPart ? FluidEmail::FORMAT_BOTH : FluidEmail::FORMAT_PLAIN)
-                ->setTemplate('FormDefault')
+                // ->setTemplate('Form')
                 ->assign('title', $title)
                 ->assign('markers', $_data['markers']);
 
@@ -558,7 +553,7 @@ class BaseService
                 'msg' => "EMail send successfully!!"
             ];
         } catch (\Throwable $th) {
-            //throw $th;
+            throw $th;
             return [
                 'status' => 1,
                 'msg' => "EMail send successfully!!"
@@ -610,11 +605,11 @@ class BaseService
     {
         try {
             if ($data['field'] == "files") {
-                $_ids = explode(',', (string)$data['eid']);
+                $_ids = explode(',', (string) $data['eid']);
                 $fileCollectionRepository = GeneralUtility::makeInstance(FileCollectionRepository::class);
                 $files = [];
                 foreach ($_ids as $iddd) {
-                    $collection = $fileCollectionRepository->findByUid((int)$iddd);
+                    $collection = $fileCollectionRepository->findByUid((int) $iddd);
                     if ($collection) {
                         $collection->loadContents();
                         $files = array_merge($files, $collection->getItems());
@@ -774,13 +769,13 @@ class BaseService
                 foreach ($wheres as $condi) {
                     if ($condi['exp'] == "eq") {
                         if (gettype($condi['val']) == "string") {
-                            $_where[] = $queryBuilder->expr()->eq($condi['key'], $queryBuilder->createNamedParameter($queryBuilder->escapeLikeWildcards((string)$condi['val'])));
+                            $_where[] = $queryBuilder->expr()->eq($condi['key'], $queryBuilder->createNamedParameter($queryBuilder->escapeLikeWildcards((string) $condi['val'])));
                         } else {
-                            $_where[] = $queryBuilder->expr()->eq($condi['key'], $queryBuilder->createNamedParameter($queryBuilder->escapeLikeWildcards((string)$condi['val'])));
+                            $_where[] = $queryBuilder->expr()->eq($condi['key'], $queryBuilder->createNamedParameter($queryBuilder->escapeLikeWildcards((string) $condi['val'])));
                         }
                     }
                     if ($condi['exp'] == "like") {
-                        $_where[] = $queryBuilder->expr()->like($condi['key'], $queryBuilder->createNamedParameter('%' . $queryBuilder->escapeLikeWildcards((string)$condi['val']) . '%'));
+                        $_where[] = $queryBuilder->expr()->like($condi['key'], $queryBuilder->createNamedParameter('%' . $queryBuilder->escapeLikeWildcards((string) $condi['val']) . '%'));
                     }
                 }
             }
@@ -806,10 +801,10 @@ class BaseService
             if (count($wheres) > 0) {
                 foreach ($wheres as $condi) {
                     if ($condi['exp'] == "eq") {
-                        $_where[] = $queryBuilder->expr()->eq($condi['key'], $queryBuilder->createNamedParameter($queryBuilder->escapeLikeWildcards((string)$condi['val'])));
+                        $_where[] = $queryBuilder->expr()->eq($condi['key'], $queryBuilder->createNamedParameter($queryBuilder->escapeLikeWildcards((string) $condi['val'])));
                     }
                     if ($condi['exp'] == "like") {
-                        $_where[] = $queryBuilder->expr()->like($condi['key'], $queryBuilder->createNamedParameter('%' . $queryBuilder->escapeLikeWildcards((string)$condi['val']) . '%'));
+                        $_where[] = $queryBuilder->expr()->like($condi['key'], $queryBuilder->createNamedParameter('%' . $queryBuilder->escapeLikeWildcards((string) $condi['val']) . '%'));
                     }
                 }
             }
@@ -826,7 +821,7 @@ class BaseService
             $queryBuilder->select("slug", "uid");
             $queryBuilder->from("pages");
             $_where = [];
-            $_where[] = $queryBuilder->expr()->eq("slug", $queryBuilder->createNamedParameter($queryBuilder->escapeLikeWildcards((string)$_slug)));
+            $_where[] = $queryBuilder->expr()->eq("slug", $queryBuilder->createNamedParameter($queryBuilder->escapeLikeWildcards((string) $_slug)));
             $queryBuilder->where(...$_where);
             $result = $queryBuilder->executeQuery();
             $q_data = $result->fetchAllAssociative();
@@ -987,8 +982,8 @@ class BaseService
             if (isset($record['flexformData'])) {
                 $_flexdata = GeneralUtility::xml2array($record['pi_flexform']);
                 foreach ($record['flexformData'] as $fk => $fv) {
-                    $_fvalls = ''; 
-                    $exploded = explode(',', (string)$fv['val']);
+                    $_fvalls = '';
+                    $exploded = explode(',', (string) $fv['val']);
                     if (count($exploded) == 1) {
                         $_fnd = [];
                         $_fnd[] = ["key" => $fv['field'], "val" => $fv['val'], "exp" => "eq"];
@@ -1435,11 +1430,11 @@ class BaseService
                         ]
                     );
 
-                    $siteBase = (string)$site->getBase();
+                    $siteBase = (string) $site->getBase();
                     $sitePath = parse_url($siteBase, PHP_URL_PATH) ?: '';
                     $sitePath = rtrim($sitePath, '/');
 
-                    $fullUri = (string)$uri;
+                    $fullUri = (string) $uri;
                     $path = parse_url($fullUri, PHP_URL_PATH) ?: '/';
 
                     if ($sitePath !== '' && str_starts_with($path, $sitePath)) {
@@ -1596,7 +1591,7 @@ class BaseService
     {
         $queryBuilder = GeneralUtility::makeInstance(ConnectionPool::class)->getQueryBuilderForTable("tx_t3headless_domain_model_elements");
 
-        $queryBuilder = $queryBuilder->select("data")->from("tx_t3headless_domain_model_elements")->where($queryBuilder->expr()->like("data", $queryBuilder->createNamedParameter('%' . $queryBuilder->escapeLikeWildcards((string)$key) . '%')))->executeQuery();
+        $queryBuilder = $queryBuilder->select("data")->from("tx_t3headless_domain_model_elements")->where($queryBuilder->expr()->like("data", $queryBuilder->createNamedParameter('%' . $queryBuilder->escapeLikeWildcards((string) $key) . '%')))->executeQuery();
 
         $_element = $queryBuilder->fetchAssociative();
         return $_element ?: [];
@@ -1693,11 +1688,11 @@ class BaseService
                             ]
                         );
 
-                        $siteBase = (string)$site->getBase();
+                        $siteBase = (string) $site->getBase();
                         $sitePath = parse_url($siteBase, PHP_URL_PATH) ?: '';
                         $sitePath = rtrim($sitePath, '/');
 
-                        $fullUri = (string)$uri;
+                        $fullUri = (string) $uri;
                         $path = parse_url($fullUri, PHP_URL_PATH) ?: '/';
 
                         if ($sitePath !== '' && str_starts_with($path, $sitePath)) {
@@ -1962,11 +1957,11 @@ class BaseService
                         ]
                     );
 
-                    $siteBase = (string)$site->getBase();
+                    $siteBase = (string) $site->getBase();
                     $sitePath = parse_url($siteBase, PHP_URL_PATH) ?: '';
                     $sitePath = rtrim($sitePath, '/');
 
-                    $fullUri = (string)$uri;
+                    $fullUri = (string) $uri;
                     $path = parse_url($fullUri, PHP_URL_PATH) ?: '/';
 
                     if ($sitePath !== '' && str_starts_with($path, $sitePath)) {
